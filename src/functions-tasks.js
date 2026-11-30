@@ -118,8 +118,11 @@ function getPolynom(...args) {
  *   ...
  *   memoizer() => the same random number  (next run, returns the previous cached result)
  */
-function memoize(/* func */) {
-  throw new Error('Not implemented');
+function memoize(func) {
+  const cache = func();
+  return function f() {
+    return cache;
+  };
 }
 
 /**
@@ -137,8 +140,21 @@ function memoize(/* func */) {
  * }, 2);
  * retryer() => 2
  */
-function retry(/* func, attempts */) {
-  throw new Error('Not implemented');
+function retry(func, attempts) {
+  return function f(...args) {
+    let currentAttempt = 0;
+    while (currentAttempt < attempts) {
+      try {
+        return func(...args);
+      } catch (e) {
+        currentAttempt += 1;
+        if (currentAttempt === attempts) {
+          throw e;
+        }
+      }
+    }
+    return currentAttempt;
+  };
 }
 
 /**
